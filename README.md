@@ -46,7 +46,7 @@ python -m venv .venv
 
 测试使用独立数据库。重点检查他人 GET 和 POST 均返回 403、表单未实例化、原文不变，以及伪造作者字段无效。
 
-共 14 项测试，均在 blogs/tests.py 中。按报告复核时可在上面的 test 命令后追加测试名，例如 blogs.tests.BlogTests.test_public_order_and_tie。
+共 18 项测试，均在 blogs/tests.py 中。按报告复核时可在上面的 test 命令后追加测试名，例如 blogs.tests.BlogTests.test_public_order_and_tie。
 
 | 复核内容 | 测试方法 |
 | --- | --- |
@@ -54,5 +54,9 @@ python -m venv .venv
 | 非作者 GET、POST 均在表单构造前被拒绝 | BlogTests.test_denied_before_form_binding |
 | 空库、120 字标题、无效编辑后原文保留 | BlogTests.test_empty_home、test_title_at_limit、test_invalid_edit_preserves_post |
 | 先建 lin 再建 editor，恢复三篇样例，检查作者、编辑链接、403 提示及退出后的全文 | SamplePostsTests.test_restore_samples、test_edit_links_and_denial |
+| GET 请求退出返回 405，登录状态保持不变 | BlogTests.test_logout_rejects_get |
+| DEBUG 开启和关闭时，非作者均收到 403 并看到自定义提示页 | BlogTests.test_permission_page_in_both_debug_modes |
+| 新建和编辑时提交空 POST，表单已绑定并提示必填，数据库不变 | BlogTests.test_empty_post_binds_create_and_edit_forms |
+| 访客打开编辑页，登录后按 next 返回原文章并回填正文 | BlogTests.test_login_returns_to_requested_edit_page |
 
 项目仅用于本地实验。调试模式和开发密钥不适合公网部署。数据库、账号与密码不入库。已有本地账号可用 `python manage.py changepassword editor`（使用上述虚拟环境解释器）重设密码。
