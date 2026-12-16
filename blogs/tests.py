@@ -19,6 +19,53 @@ class BlogTests(TestCase):
         # 故意提交其他用户的编号，检查新建和编辑时是否都忽略该字段。
         cls.data = {"title": "新标题", "text": "新正文", "owner": cls.other.pk}
 
+    def test_logout_rejects_get(self):
+        self.client.force_login(self.author)
+        response = self.client.get(reverse("logout"))
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.author.pk))
+
+    def test_permission_page_in_both_debug_modes(self):
+        self.client.force_login(self.other)
+        for debug in (True, False):
+            with self.subTest(debug=debug), self.settings(DEBUG=debug):
+                with self.assertLogs("django.request", level="WARNING"):
+                    response = self.client.get(self.edit)
+                self.assertTemplateUsed(response, "403.html")
+                self.assertContains(response, "只有作者可以修改自己的文章。", status_code=403)
+
+    def test_empty_post_binds_create_and_edit_forms(self):
+        self.client.force_login(self.author)
+        for path in (reverse("new_post"), self.edit):
+            with self.subTest(path=path):
+                response = self.client.post(path, {})
+                self.assertEqual(response.status_code, 200)
+                form = response.context["form"]
+                self.assertTrue(form.is_bound)
+                self.assertFalse(form.data)
+                for field in ("title", "text"):
+                    self.assertTrue(form.has_error(field, "required"))
+                self.assertEqual(BlogPost.objects.count(), 1)
+                self.post.refresh_from_db()
+                self.assertEqual((self.post.title, self.post.text), ("原题", "原文"))
+
+    def test_login_returns_to_requested_edit_page(self):
+        password = "test-only-return-2026"
+        self.author.set_password(password)
+        self.author.save(update_fields=["password"])
+        page = self.client.get(self.edit, follow=True)
+        login_url = reverse("login") + "?next=" + self.edit
+        self.assertEqual(page.redirect_chain, [(login_url, 302)])
+        self.assertContains(page, f'name="next" value="{self.edit}"')
+        response = self.client.post(login_url, {
+            "username": self.author.username,
+            "password": password,
+            "next": page.context["next"],
+        }, follow=True)
+        self.assertRedirects(response, self.edit)
+        self.assertEqual(response.context["form"].instance.pk, self.post.pk)
+        self.assertContains(response, "原文")
+
     def test_public_order_and_tie(self):
         other = BlogPost.objects.create(owner=self.other, title="另一篇", text="内容")
         for offset, expected in [(-1, [other, self.post]), (0, [self.post, other])]:
