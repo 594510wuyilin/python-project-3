@@ -1,0 +1,39 @@
+* {box-sizing:border-box}
+body {margin:0;background:#faf9f5;color:#183b36;font:16px/1.65 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header {background:white;border-bottom:1px solid #dedfd9}
+nav,main {width:min(92%,820px);margin:auto}
+nav {display:flex;align-items:center;gap:20px;min-height:70px;font-size:15px}
+nav strong {max-width:25%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a,.link {color:#17685f;text-decoration:none}
+a:hover,.link:hover {text-decoration:underline}
+.brand {font:bold 23px Georgia,serif;margin-right:auto;white-space:nowrap}
+.brand span {color:#e97d3c;font-size:30px;vertical-align:-2px}
+button,.btn {font:inherit;cursor:pointer;background:none;border:none;padding:0}
+.btn {display:inline-block;background:#135c53;color:white;padding:8px 18px;border-radius:7px;white-space:nowrap}
+.btn:hover {background:#0a463e;text-decoration:none}
+main {margin:26px auto 60px}
+.hero {position:relative;background:#e3efea;padding:20px 30px;border-radius:14px;overflow:hidden;font-size:14px}
+small {font:bold 11px Arial;letter-spacing:2px}
+svg {position:absolute;width:48%;right:0;bottom:0}
+h1,h2 {margin:4px 0;font-family:Georgia,"SimSun",serif;line-height:1.4}
+h1 {font-size:34px}
+article {padding:22px 8px;border-bottom:1px solid #d8dfdb}
+.meta {color:#677775;font:14px/1.6 Arial,sans-serif}
+.meta b {color:#20655b;margin-right:6px}
+.meta a {float:right;font-weight:bold}
+.text {color:#394947;white-space:pre-wrap}
+.panel {background:white;border:1px solid #dfe4dd;border-radius:14px;padding:28px;margin:auto;max-width:680px}
+.panel .btn {margin-right:16px}
+input,textarea {display:block;width:100%;border:1px solid #aabcb6;border-radius:6px;padding:9px;font:inherit;margin-top:5px;resize:vertical}
+label {font-weight:bold}
+.helptext,ul {font-size:14px;color:#536963}
+.errorlist {color:#ac3822}
+@media(max-width:540px){
+  nav {gap:10px;font-size:14px}
+  .brand {font-size:17px}
+  .btn {padding:7px 10px}
+  .hero,.panel {padding:16px}
+  svg {width:43%}
+  h1 {font-size:28px}
+  h2 {font-size:21px}
+}

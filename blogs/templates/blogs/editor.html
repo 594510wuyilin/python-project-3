@@ -1,0 +1,10 @@
+{% extends "blogs/base.html" %}
+{% block body %}
+<form class="panel" method="post">
+  <h1>{% block title %}{% if editing %}编辑文章{% else %}写文章{% endif %}{% endblock %}</h1>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn">{% if editing %}保存修改{% else %}发布文章{% endif %}</button>
+  <a href="{% url 'index' %}">取消</a>
+</form>
+{% endblock %}

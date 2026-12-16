@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}全部文章{% endblock %} · 南风手记</title>
+  <link rel="stylesheet" href="{% static 'blogs/site.css' %}">
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="{% url 'index' %}"><span>◒</span> 南风手记</a>
+  {% if user.is_authenticated %}
+    <strong>{{ user.username }}</strong>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">退出</button></form>
+    <a class="btn" href="{% url 'new_post' %}">＋ 写文章</a>
+  {% else %}
+    <a href="{% url 'login' %}">登录</a><a class="btn" href="{% url 'signup' %}">注册</a>
+  {% endif %}
+</nav></header>
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>

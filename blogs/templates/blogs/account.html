@@ -1,0 +1,11 @@
+{% extends "blogs/base.html" %}
+{% block body %}
+<form class="panel" method="post">
+  <h1>{% block title %}{% if signup %}注册{% else %}登录{% endif %}{% endblock %}</h1>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn">{% if signup %}注册并登录{% else %}登录{% endif %}</button>
+  {% if not signup %}<a href="{% url 'signup' %}">注册新账号</a>{% endif %}
+</form>
+{% endblock %}
