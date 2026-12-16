@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -23,6 +24,9 @@ class BlogTests(TestCase):
             BlogPost.objects.filter(pk=other.pk).update(
                 date_added=self.post.date_added + timedelta(days=offset)
             )
+            if offset == -1:
+                # 对照组只按主键排序，结果应与按时间排序相反。
+                self.assertEqual(list(BlogPost.objects.order_by("pk")), [self.post, other])
             response = self.client.get("/")
             self.assertQuerySetEqual(response.context["posts"], expected)
             self.assertContains(response, "内容")
@@ -90,3 +94,63 @@ class BlogTests(TestCase):
         self.assertEqual(self.client.post(path, self.data).status_code, 403)
         self.post.refresh_from_db()
         self.assertEqual(self.post.text, "原文")
+
+    def test_empty_home(self):
+        BlogPost.objects.all().delete()
+        response = self.client.get("/")
+        self.assertContains(response, "还没有文章。")
+        self.assertNotContains(response, "<article>")
+
+    def test_title_at_limit(self):
+        self.client.force_login(self.author)
+        title = "字" * 120
+        data = {"title": title, "text": "正文"}
+        self.assertRedirects(self.client.post(reverse("new_post"), data), "/")
+        self.assertEqual(BlogPost.objects.get(title=title).owner, self.author)
+        self.assertRedirects(self.client.post(self.edit, data), "/")
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.title, title)
+        self.assertEqual(BlogPost.objects.count(), 2)
+
+    def test_invalid_edit_preserves_post(self):
+        self.client.force_login(self.author)
+        for title, text, field in [(" ", "新正文", "title"), ("新标题", " ", "text"),
+                                   ("字" * 121, "新正文", "title")]:
+            with self.subTest(field=field, length=len(title)):
+                response = self.client.post(self.edit, {"title": title, "text": text})
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(field, response.context["form"].errors)
+                self.post.refresh_from_db()
+                self.assertEqual((self.post.title, self.post.text), ("原题", "原文"))
+                self.assertEqual(BlogPost.objects.count(), 1)
+
+
+class SamplePostsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.lin = User.objects.create_user("lin")
+        cls.editor = User.objects.create_superuser("editor")
+        call_command("loaddata", "sample_posts", verbosity=0)
+
+    def test_restore_samples(self):
+        self.assertEqual(list(BlogPost.objects.values_list("title", "owner__username")), [
+            ("文山湖的早晨", "editor"), ("雨后的图书馆", "editor"), ("傍晚的操场", "lin"),
+        ])
+        self.assertContains(self.client.get("/"), "绕操场走了三圈。")
+
+    def test_edit_links_and_denial(self):
+        self.client.force_login(self.lin)
+        response = self.client.get("/")
+        for post in BlogPost.objects.all():
+            link = reverse("edit_post", args=[post.pk])
+            if post.owner_id == self.lin.pk:
+                self.assertContains(response, link)
+            else:
+                self.assertNotContains(response, link)
+                self.assertContains(self.client.get(link), "只有作者可以修改自己的文章。",
+                                    status_code=403)
+        self.client.logout()
+        response = self.client.get("/")
+        for post in BlogPost.objects.all():
+            self.assertContains(response, post.text)
+            self.assertNotContains(response, reverse("edit_post", args=[post.pk]))
