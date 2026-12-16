@@ -1,0 +1,38 @@
+[
+{
+  "model": "blogs.blogpost",
+  "pk": 1,
+  "fields": {
+    "owner": [
+      "editor"
+    ],
+    "title": "文山湖的早晨",
+    "text": "七点半，湖边的木栈道还没晒干。两只白鹭一前一后，沿着浮桥飞到对岸。",
+    "date_added": "2026-12-16T07:04:53.762Z"
+  }
+},
+{
+  "model": "blogs.blogpost",
+  "pk": 2,
+  "fields": {
+    "owner": [
+      "editor"
+    ],
+    "title": "雨后的图书馆",
+    "text": "借了本 Python 入门书。等雨停的半小时里，刚好读完了 Django 的第一节。",
+    "date_added": "2026-12-16T07:04:54.068Z"
+  }
+},
+{
+  "model": "blogs.blogpost",
+  "pk": 3,
+  "fields": {
+    "owner": [
+      "lin"
+    ],
+    "title": "傍晚的操场",
+    "text": "绕操场走了三圈。最后一圈，西边的云从橘色变成了淡紫色。",
+    "date_added": "2026-12-16T07:04:54.704Z"
+  }
+}
+]
