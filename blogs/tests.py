@@ -16,6 +16,7 @@ class BlogTests(TestCase):
         cls.other = User.objects.create_user("yu")
         cls.post = BlogPost.objects.create(owner=cls.author, title="原题", text="原文")
         cls.edit = reverse("edit_post", args=[cls.post.pk])
+        # 故意提交其他用户的编号，检查新建和编辑时是否都忽略该字段。
         cls.data = {"title": "新标题", "text": "新正文", "owner": cls.other.pk}
 
     def test_public_order_and_tie(self):
@@ -67,6 +68,7 @@ class BlogTests(TestCase):
 
     def test_denied_before_form_binding(self):
         self.client.force_login(self.other)
+        # 即使原文未变，视图也可能已处理表单，因此还要检查构造函数是否被调用。
         with patch("blogs.views.PostForm") as form:
             self.assertEqual(self.client.get(self.edit).status_code, 403)
             self.assertEqual(self.client.post(self.edit, self.data).status_code, 403)
@@ -103,6 +105,7 @@ class BlogTests(TestCase):
 
     def test_title_at_limit(self):
         self.client.force_login(self.author)
+        # 与 121 字的拒绝用例配对，确认长度上限本身仍可保存。
         title = "字" * 120
         data = {"title": title, "text": "正文"}
         self.assertRedirects(self.client.post(reverse("new_post"), data), "/")
@@ -128,6 +131,7 @@ class BlogTests(TestCase):
 class SamplePostsTests(TestCase):
     @classmethod
     def setUpTestData(cls):
+        # 先建 lin 再建 editor，验证样例按用户名关联作者，不依赖账号创建顺序。
         cls.lin = User.objects.create_user("lin")
         cls.editor = User.objects.create_superuser("editor")
         call_command("loaddata", "sample_posts", verbosity=0)
